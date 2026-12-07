@@ -11,6 +11,7 @@ import {
   AlertMessage,
   ChatMessage,
   CohortConfig,
+  CohortDownload,
   createCohortDownload,
   createExperimentDownload,
   createParticipantDownload,
@@ -19,6 +20,7 @@ import {
   ExperimentDownload,
   LogEntry,
   MediatorPromptConfig,
+  ParticipantDownload,
   ParticipantProfileExtended,
   ParticipantPromptConfig,
   StageConfig,
@@ -28,6 +30,206 @@ import {
   UnifiedTimestamp,
 } from '@deliberation-lab/utils';
 import {convertTimestamps} from './data.utils';
+
+async function getExperimentConfig(
+  firestore: Firestore,
+  experimentId: string,
+): Promise<Experiment | undefined> {
+  return (
+    await firestore.collection('experiments').doc(experimentId).get()
+  ).data() as Experiment | undefined;
+}
+
+async function getStageConfigs(
+  firestore: Firestore,
+  experimentId: string,
+): Promise<StageConfig[]> {
+  return (
+    await firestore
+      .collection('experiments')
+      .doc(experimentId)
+      .collection('stages')
+      .get()
+  ).docs.map((doc) => doc.data() as StageConfig);
+}
+
+async function getAgentMediatorTemplates(
+  firestore: Firestore,
+  experimentId: string,
+): Promise<AgentMediatorTemplate[]> {
+  const personas = (
+    await firestore
+      .collection('experiments')
+      .doc(experimentId)
+      .collection('agentMediators')
+      .get()
+  ).docs.map((doc) => doc.data() as AgentMediatorPersonaConfig);
+  const templates: AgentMediatorTemplate[] = [];
+  for (const persona of personas) {
+    const prompts = (
+      await firestore
+        .collection('experiments')
+        .doc(experimentId)
+        .collection('agentMediators')
+        .doc(persona.id)
+        .collection('prompts')
+        .get()
+    ).docs.map((doc) => doc.data() as MediatorPromptConfig);
+    const template: AgentMediatorTemplate = {persona, promptMap: {}};
+    for (const prompt of prompts) {
+      template.promptMap[prompt.id] = prompt;
+    }
+    templates.push(template);
+  }
+  return templates;
+}
+
+async function getAgentParticipantTemplates(
+  firestore: Firestore,
+  experimentId: string,
+): Promise<AgentParticipantTemplate[]> {
+  const personas = (
+    await firestore
+      .collection('experiments')
+      .doc(experimentId)
+      .collection('agentParticipants')
+      .get()
+  ).docs.map((doc) => doc.data() as AgentParticipantPersonaConfig);
+  const templates: AgentParticipantTemplate[] = [];
+  for (const persona of personas) {
+    const prompts = (
+      await firestore
+        .collection('experiments')
+        .doc(experimentId)
+        .collection('agentParticipants')
+        .doc(persona.id)
+        .collection('prompts')
+        .get()
+    ).docs.map((doc) => doc.data() as ParticipantPromptConfig);
+    const template: AgentParticipantTemplate = {persona, promptMap: {}};
+    for (const prompt of prompts) {
+      template.promptMap[prompt.id] = prompt;
+    }
+    templates.push(template);
+  }
+  return templates;
+}
+
+async function getParticipantProfiles(
+  firestore: Firestore,
+  experimentId: string,
+): Promise<ParticipantProfileExtended[]> {
+  return (
+    await firestore
+      .collection('experiments')
+      .doc(experimentId)
+      .collection('participants')
+      .get()
+  ).docs.map((doc) => doc.data() as ParticipantProfileExtended);
+}
+
+async function getParticipantDownload(
+  firestore: Firestore,
+  experimentId: string,
+  profile: ParticipantProfileExtended,
+): Promise<ParticipantDownload> {
+  const download = createParticipantDownload(profile);
+  const answers = (
+    await firestore
+      .collection('experiments')
+      .doc(experimentId)
+      .collection('participants')
+      .doc(profile.privateId)
+      .collection('stageData')
+      .get()
+  ).docs.map((doc) => doc.data() as StageParticipantAnswer);
+  for (const answer of answers) {
+    download.answerMap[answer.id] = answer;
+  }
+  return download;
+}
+
+async function getCohorts(
+  firestore: Firestore,
+  experimentId: string,
+): Promise<CohortConfig[]> {
+  return (
+    await firestore
+      .collection('experiments')
+      .doc(experimentId)
+      .collection('cohorts')
+      .get()
+  ).docs.map((doc) => doc.data() as CohortConfig);
+}
+
+async function getCohortChatMessages(
+  firestore: Firestore,
+  experimentId: string,
+  cohortId: string,
+  stageId: string,
+): Promise<ChatMessage[]> {
+  return (
+    await firestore
+      .collection('experiments')
+      .doc(experimentId)
+      .collection('cohorts')
+      .doc(cohortId)
+      .collection('publicStageData')
+      .doc(stageId)
+      .collection('chats')
+      .orderBy('timestamp', 'asc')
+      .get()
+  ).docs.map((doc) => doc.data() as ChatMessage);
+}
+
+async function getCohortDownload(
+  firestore: Firestore,
+  experimentId: string,
+  cohort: CohortConfig,
+): Promise<CohortDownload> {
+  const download = createCohortDownload(cohort);
+  const publicStageData = (
+    await firestore
+      .collection('experiments')
+      .doc(experimentId)
+      .collection('cohorts')
+      .doc(cohort.id)
+      .collection('publicStageData')
+      .get()
+  ).docs.map((doc) => doc.data() as StagePublicData);
+  for (const data of publicStageData) {
+    download.dataMap[data.id] = data;
+    if (data.kind === StageKind.CHAT) {
+      download.chatMap[data.id] = await getCohortChatMessages(
+        firestore,
+        experimentId,
+        cohort.id,
+        data.id,
+      );
+    }
+  }
+  return download;
+}
+
+async function getAlertsByParticipant(
+  firestore: Firestore,
+  experimentId: string,
+): Promise<Record<string, AlertMessage[]>> {
+  const alerts = (
+    await firestore
+      .collection('experiments')
+      .doc(experimentId)
+      .collection('alerts')
+      .orderBy('timestamp', 'asc')
+      .get()
+  ).docs.map((doc) => doc.data() as AlertMessage);
+
+  const byParticipant: Record<string, AlertMessage[]> = {};
+  for (const alert of alerts) {
+    (byParticipant[alert.participantId] ??= []).push(alert);
+  }
+  return byParticipant;
+}
 
 /**
  * Options for getExperimentDownload
@@ -52,189 +254,56 @@ export async function getExperimentDownload(
 ): Promise<ExperimentDownload | null> {
   const {includeParticipantData = true} = options;
 
-  // Get experiment config from experimentId
-  const experimentConfig = (
-    await firestore.collection('experiments').doc(experimentId).get()
-  ).data() as Experiment | undefined;
-
+  const experimentConfig = await getExperimentConfig(firestore, experimentId);
   if (!experimentConfig) {
     return null;
   }
 
-  // Create experiment download using experiment config
   const experimentDownload = createExperimentDownload(experimentConfig);
 
-  // For each experiment stage config, add to ExperimentDownload
-  const stageConfigs = (
-    await firestore
-      .collection('experiments')
-      .doc(experimentId)
-      .collection('stages')
-      .get()
-  ).docs.map((doc) => doc.data() as StageConfig);
-  for (const stage of stageConfigs) {
+  for (const stage of await getStageConfigs(firestore, experimentId)) {
     experimentDownload.stageMap[stage.id] = stage;
   }
 
-  // For each agent mediator, add template
-  const mediatorAgents = (
-    await firestore
-      .collection('experiments')
-      .doc(experimentId)
-      .collection('agentMediators')
-      .get()
-  ).docs.map((agent) => agent.data() as AgentMediatorPersonaConfig);
-  for (const persona of mediatorAgents) {
-    const mediatorPrompts = (
-      await firestore
-        .collection('experiments')
-        .doc(experimentId)
-        .collection('agentMediators')
-        .doc(persona.id)
-        .collection('prompts')
-        .get()
-    ).docs.map((doc) => doc.data() as MediatorPromptConfig);
-    const mediatorTemplate: AgentMediatorTemplate = {
-      persona,
-      promptMap: {},
-    };
-    mediatorPrompts.forEach((prompt) => {
-      mediatorTemplate.promptMap[prompt.id] = prompt;
-    });
-    // Add to ExperimentDownload
-    experimentDownload.agentMediatorMap[persona.id] = mediatorTemplate;
+  for (const template of await getAgentMediatorTemplates(
+    firestore,
+    experimentId,
+  )) {
+    experimentDownload.agentMediatorMap[template.persona.id] = template;
   }
 
-  // For each agent participant, add template
-  const participantAgents = (
-    await firestore
-      .collection('experiments')
-      .doc(experimentId)
-      .collection('agentParticipants')
-      .get()
-  ).docs.map((agent) => agent.data() as AgentParticipantPersonaConfig);
-  for (const persona of participantAgents) {
-    const participantPrompts = (
-      await firestore
-        .collection('experiments')
-        .doc(experimentId)
-        .collection('agentParticipants')
-        .doc(persona.id)
-        .collection('prompts')
-        .get()
-    ).docs.map((doc) => doc.data() as ParticipantPromptConfig);
-    const participantTemplate: AgentParticipantTemplate = {
-      persona,
-      promptMap: {},
-    };
-    participantPrompts.forEach((prompt) => {
-      participantTemplate.promptMap[prompt.id] = prompt;
-    });
-    // Add to ExperimentDownload
-    experimentDownload.agentParticipantMap[persona.id] = participantTemplate;
+  for (const template of await getAgentParticipantTemplates(
+    firestore,
+    experimentId,
+  )) {
+    experimentDownload.agentParticipantMap[template.persona.id] = template;
   }
 
   if (includeParticipantData) {
-    // For each participant, add ParticipantDownload
-    const profiles = (
-      await firestore
-        .collection('experiments')
-        .doc(experimentId)
-        .collection('participants')
-        .get()
-    ).docs.map((doc) => doc.data() as ParticipantProfileExtended);
-    for (const profile of profiles) {
-      // Create new ParticipantDownload
-      const participantDownload = createParticipantDownload(profile);
-
-      // For each stage answer, add to ParticipantDownload map
-      const stageAnswers = (
-        await firestore
-          .collection('experiments')
-          .doc(experimentId)
-          .collection('participants')
-          .doc(profile.privateId)
-          .collection('stageData')
-          .get()
-      ).docs.map((doc) => doc.data() as StageParticipantAnswer);
-      for (const stage of stageAnswers) {
-        participantDownload.answerMap[stage.id] = stage;
-      }
-      // Add ParticipantDownload to ExperimentDownload
-      experimentDownload.participantMap[profile.publicId] = participantDownload;
+    for (const profile of await getParticipantProfiles(
+      firestore,
+      experimentId,
+    )) {
+      experimentDownload.participantMap[profile.publicId] =
+        await getParticipantDownload(firestore, experimentId, profile);
     }
 
-    // For each cohort, add CohortDownload
-    const cohorts = (
-      await firestore
-        .collection('experiments')
-        .doc(experimentId)
-        .collection('cohorts')
-        .get()
-    ).docs.map((cohort) => cohort.data() as CohortConfig);
-    for (const cohort of cohorts) {
-      // Create new CohortDownload
-      const cohortDownload = createCohortDownload(cohort);
-
-      // For each public stage data, add to CohortDownload
-      const publicStageData = (
-        await firestore
-          .collection('experiments')
-          .doc(experimentId)
-          .collection('cohorts')
-          .doc(cohort.id)
-          .collection('publicStageData')
-          .get()
-      ).docs.map((doc) => doc.data() as StagePublicData);
-      for (const data of publicStageData) {
-        cohortDownload.dataMap[data.id] = data;
-        // If chat stage, add list of chat messages to CohortDownload
-        if (data.kind === StageKind.CHAT) {
-          const chatList = (
-            await firestore
-              .collection('experiments')
-              .doc(experimentId)
-              .collection('cohorts')
-              .doc(cohort.id)
-              .collection('publicStageData')
-              .doc(data.id)
-              .collection('chats')
-              .orderBy('timestamp', 'asc')
-              .get()
-          ).docs.map((doc) => doc.data() as ChatMessage);
-          cohortDownload.chatMap[data.id] = chatList;
-        }
-      }
-
-      // Add CohortDownload to ExperimentDownload
-      experimentDownload.cohortMap[cohort.id] = cohortDownload;
+    for (const cohort of await getCohorts(firestore, experimentId)) {
+      experimentDownload.cohortMap[cohort.id] = await getCohortDownload(
+        firestore,
+        experimentId,
+        cohort,
+      );
     }
 
-    // Add alerts to ExperimentDownload
-    const alertList = (
-      await firestore
-        .collection('experiments')
-        .doc(experimentId)
-        .collection('alerts')
-        .orderBy('timestamp', 'asc')
-        .get()
-    ).docs.map((doc) => doc.data() as AlertMessage);
-
-    // Group alerts by participant private ID
-    for (const alert of alertList) {
-      const participantId = alert.participantId;
-      if (!experimentDownload.alerts[participantId]) {
-        experimentDownload.alerts[participantId] = [];
-      }
-      experimentDownload.alerts[participantId].push(alert);
-    }
+    experimentDownload.alerts = await getAlertsByParticipant(
+      firestore,
+      experimentId,
+    );
   }
 
   // Convert all Timestamp objects to UnifiedTimestamp format
-  const normalized = convertTimestamps(
-    experimentDownload,
-  ) as ExperimentDownload;
-  return normalized;
+  return convertTimestamps(experimentDownload) as ExperimentDownload;
 }
 
 /**
