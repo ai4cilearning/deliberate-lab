@@ -8,12 +8,22 @@ import {
   ExperimentDeletionData,
   ExperimentDownloadResponse,
   ExperimentLogsDownloadResponse,
+  ExperimentCohortsDownloadResponse,
+  ExperimentParticipantsDownloadResponse,
+  ExperimentStagesDownloadResponse,
   MediatorPromptConfig,
   ParticipantPromptConfig,
   StageConfig,
   createExperimentTemplate,
 } from '@deliberation-lab/utils';
-import {getExperimentDownload, getExperimentLogs} from './data';
+import {
+  getCohortMap,
+  getExperimentDownload,
+  getExperimentLogs,
+  getParticipantMap,
+  getStageMap,
+} from './data';
+import {convertTimestamps} from './data.utils';
 import {
   deleteExperimentById,
   forkExperimentById,
@@ -402,3 +412,75 @@ export const downloadExperimentLogs = onCall(
     }
   },
 );
+
+// ************************************************************************* //
+// downloadExperimentParticipants for experimenters                          //
+//                                                                           //
+// Input structure: { experimentId }                                         //
+// Returns: ExperimentParticipantsDownloadResponse                           //
+// ************************************************************************* //
+export const downloadExperimentParticipants = onCall(async (request) => {
+  await AuthGuard.isExperimenter(request);
+  const {experimentId} = request.data;
+
+  try {
+    const participantMap = await getParticipantMap(
+      app.firestore(),
+      experimentId,
+    );
+    const response: ExperimentParticipantsDownloadResponse = {
+      data: convertTimestamps(participantMap),
+    };
+    return response;
+  } catch (error) {
+    console.error('Error downloading experiment participants:', error);
+    const response: ExperimentParticipantsDownloadResponse = {data: null};
+    return response;
+  }
+});
+
+// ************************************************************************* //
+// downloadExperimentCohorts for experimenters                               //
+//                                                                           //
+// Input structure: { experimentId }                                         //
+// Returns: ExperimentCohortsDownloadResponse                                //
+// ************************************************************************* //
+export const downloadExperimentCohorts = onCall(async (request) => {
+  await AuthGuard.isExperimenter(request);
+  const {experimentId} = request.data;
+
+  try {
+    const cohortMap = await getCohortMap(app.firestore(), experimentId);
+    const response: ExperimentCohortsDownloadResponse = {
+      data: convertTimestamps(cohortMap),
+    };
+    return response;
+  } catch (error) {
+    console.error('Error downloading experiment cohorts:', error);
+    const response: ExperimentCohortsDownloadResponse = {data: null};
+    return response;
+  }
+});
+
+// ************************************************************************* //
+// downloadExperimentStages for experimenters                                //
+//                                                                           //
+// Input structure: { experimentId }                                         //
+// Returns: ExperimentStagesDownloadResponse                                 //
+// ************************************************************************* //
+export const downloadExperimentStages = onCall(async (request) => {
+  await AuthGuard.isExperimenter(request);
+  const {experimentId} = request.data;
+
+  try {
+    const stageMap = await getStageMap(app.firestore(), experimentId);
+    const response: ExperimentStagesDownloadResponse = {
+      data: convertTimestamps(stageMap),
+    };
+    return response;
+  } catch (error) {
+    console.error('Error downloading experiment stages:', error);
+    const response: ExperimentStagesDownloadResponse = {data: null};
+    return response;
+  }
+});

@@ -231,6 +231,47 @@ async function getAlertsByParticipant(
   return byParticipant;
 }
 
+export async function getStageMap(
+  firestore: Firestore,
+  experimentId: string,
+): Promise<Record<string, StageConfig>> {
+  const stageMap: Record<string, StageConfig> = {};
+  for (const stage of await getStageConfigs(firestore, experimentId)) {
+    stageMap[stage.id] = stage;
+  }
+  return stageMap;
+}
+
+export async function getParticipantMap(
+  firestore: Firestore,
+  experimentId: string,
+): Promise<Record<string, ParticipantDownload>> {
+  const participantMap: Record<string, ParticipantDownload> = {};
+  for (const profile of await getParticipantProfiles(firestore, experimentId)) {
+    participantMap[profile.publicId] = await getParticipantDownload(
+      firestore,
+      experimentId,
+      profile,
+    );
+  }
+  return participantMap;
+}
+
+export async function getCohortMap(
+  firestore: Firestore,
+  experimentId: string,
+): Promise<Record<string, CohortDownload>> {
+  const cohortMap: Record<string, CohortDownload> = {};
+  for (const cohort of await getCohorts(firestore, experimentId)) {
+    cohortMap[cohort.id] = await getCohortDownload(
+      firestore,
+      experimentId,
+      cohort,
+    );
+  }
+  return cohortMap;
+}
+
 /**
  * Options for getExperimentDownload
  */
@@ -261,9 +302,7 @@ export async function getExperimentDownload(
 
   const experimentDownload = createExperimentDownload(experimentConfig);
 
-  for (const stage of await getStageConfigs(firestore, experimentId)) {
-    experimentDownload.stageMap[stage.id] = stage;
-  }
+  experimentDownload.stageMap = await getStageMap(firestore, experimentId);
 
   for (const template of await getAgentMediatorTemplates(
     firestore,
@@ -280,21 +319,11 @@ export async function getExperimentDownload(
   }
 
   if (includeParticipantData) {
-    for (const profile of await getParticipantProfiles(
+    experimentDownload.participantMap = await getParticipantMap(
       firestore,
       experimentId,
-    )) {
-      experimentDownload.participantMap[profile.publicId] =
-        await getParticipantDownload(firestore, experimentId, profile);
-    }
-
-    for (const cohort of await getCohorts(firestore, experimentId)) {
-      experimentDownload.cohortMap[cohort.id] = await getCohortDownload(
-        firestore,
-        experimentId,
-        cohort,
-      );
-    }
+    );
+    experimentDownload.cohortMap = await getCohortMap(firestore, experimentId);
 
     experimentDownload.alerts = await getAlertsByParticipant(
       firestore,
