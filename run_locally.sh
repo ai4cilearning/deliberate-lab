@@ -130,6 +130,14 @@ if [ ! -d "node_modules" ]; then
     fi
 fi
 
+# Install it only if it is not already in node_modules.
+# The frontend build needs ts-node to read its TypeScript config.
+# --no-save keeps package.json and package-lock.json unchanged.
+if [ ! -d "node_modules/ts-node" ]; then
+    echo "ts-node not found in node_modules. Installing it for the frontend build..."
+    npm install --no-save ts-node -w frontend
+fi
+
 if ! npx firebase --version &> /dev/null; then
     echo "Error: 'firebase' command not found. Please run 'npm ci' first."
     exit 1
