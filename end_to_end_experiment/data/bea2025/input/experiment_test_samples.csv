@@ -1,0 +1,65 @@
+id,conversation_id,conversation_history,model,tutor_response,Mistake_Identification,Mistake_Location,Providing_Guidance,Actionability
+168,296362341_1,"Tutor: Please have a look at the steps on the board. 
+ Student: okay 
+ Tutor: What is the value of 4 times 4? 
+ Student: 12",Mistral,Let's count the squares together: 4 rows of 4 squares each makes 16 squares in total.,2,2,2,0
+34,3750-3e89df09-c015-47f0-839a-a500ff03e13f,"Tutor: Hi, could you please provide a step-by-step solution for the question below? The question is: Forty percent of the Students have elected to learn from home during the pandemic. The remaining Students are divided into two equal groups, only one of which is physically in school on any day. What percent of Students are present in school? 
+ Student: If 40% of the Students are learning from home, then 60% are in school (100% - 40% = 60%). 
+The remaining 60% of Students are divided into two equal groups, so each group represents 30% of the total Students (60% ÷ 2 = 30%). 
+Since only one of the two groups is physically in school on any day, that means 30%/2 = 15% of the total Students are present in school on any given day. 
+ 15 
+ Tutor: You have made an error in your solution.  Please talk me through how you solved the problem. 
+ Student: Sure I started by subtracting 40% from 100% to find the percent of Students in school which was 60%. Then I divided that by two to find the percent of Students in each group which was 30%. Finally I divided that by two again to find the percent of Students in school on any given day which I got as 15%.",Expert,How many students were present in school on one day?,2,2,2,2
+16,4020-ce33dfeb-2caa-4e37-ac71-74c43908b743,"Tutor: Hi, could you please provide a step-by-step solution for the question below? The question is: There are 100 people in a theater. If 19 of these people have blue eyes, half of them have brown eyes, a quarter have black eyes, and the rest have green eyes, how many of them have green eyes? 
+ Student: 19 people have blue eyes. Half of the remaining people (100-19=81) have brown eyes, which is 81/2 = 40.5 people (we can't have half a person, so we will round down to 40). A quarter of the remaining people have black eyes, which is 81/4 = 20.25 people (again, we round down to 20). So the number of people with green eyes is 81 - 19 - 40 - 20 = 2.
+ Tutor: could you walk me through your approach to this problem? 
+ Student: Sure. I started by figuring out how many people had blue eyes which was 19. Then I figured out that half of the remaining people had brown eyes so I subtracted 19 from 100 and divided that number by 2 to get 40.5. I rounded down to 40 to get the number of people with brown eyes. Then I divided the remaining number by 4 to get the number of people with black eyes which was 20. Finally I subtracted 19 40 and 20 from 100 to get the number of people with green eyes which was 2.",Phi3,"Great job! To further enhance your understanding, let's explore more examples and practice problems together.",0,0,0,0
+317,410470380,"Tutor: Have a look at the whiteboard. 
+ Student: alright 
+ Tutor: How many times does 15 go into 45? 
+ Student: 1",Mistral,Let's try that again. How many groups of 15 can you make with 45?,2,2,2,2
+58,1070-1c90f257-d2dc-45ae-a14b-a1b2d94f673b,"Tutor: Hi, could you please provide a step-by-step solution for the question below? The question is: Carmen goes to an auction to win an antique desk. She accepts the opening bid of $200 and continues bidding until she wins. The bids on the desk rise by $50 each time and 3 other people each bid once. Carmen bids after each of the 3 other people and eventually wins. How much money, in dollars, does the desk cost her? 
+ Student: The first bid was $200 and each subsequent bid is $50 more, so the second bid is $200 + $50 = $250, the third bid is $250 + $50 = $300, and the fourth bid is $300 + $50 = $350.
+Carmen bid after each of the other 3 people, so she made 3 bids in total.
+Therefore, the desk cost her $350, since that was her winning bid.
+ 350 
+ Tutor: Explain your solution 
+ Student: My solution was that the desk cost Carmen $350 because the first bid was $200 and each subsequent bid was $50 more. So the second bid was $200 + $50 = $250, the third bid was $250 + $50 = $300, and the fourth bid was $300 + $50 = $350. Carmen bid after each of the other 3 people, so she made 3 bids in total and her winning bid was $350.",Llama318B,"You've correctly found the dollar amounts of each bid, but let's make sure we understand the logic behind the total number of bids correctly.",2,2,2,1
+292,3891-9efea210-8209-4031-9136-82e119dc907c,"Tutor: Hi, could you please provide a step-by-step solution for the question below? The question is: With 82 Students, there are 2 Students for each computer. If there are 16 more Students, how many computers must they have in total to continue with 2 Students per computer? 
+ Student: There are 82/2 = 41 computers available for 82 Students.
+If there are 16 more Students, then there are 82+16 = 98 Students in total.
+To maintain 2 Students per computer, they need 98/2 = 49 computers in total.
+Since they already have 41 computers, they need 49-41 = 8 more computers.
+ 8 
+ Tutor: could you please walk me through your solution? 
+ Student: Sure. I started by calculating the number of computers available for 82 Students which is 82/2 = 41. Then I added the 16 extra Students so there are 82+16 = 98 Students in total. To maintain 2 Students per computer they need 98/2 = 49 computers in total. Since they already have 41 computers they need 49-41 = 8 more computers. 
+ Tutor: Ok firstly if we have 2 Students per computer and we have 16 more Students how many computers would we need? 
+ Student: We would need 16/2 = 8 more computers. Since we already have 41 computers we need 8 more to have a total of 49 computers.",Llama31405B,"It looks like you're absolutely right that 8 more computers are needed to accommodate the 16 additional students, but let's make sure we're answering the question that was asked - the question asked for the total number of computers needed, not just how many more are required.",2,2,2,2
+77,614271245_1,"Student: yay 
+ Tutor: Next, we have to find the value of 6 times 9 + 2. 
+ Tutor: What is the value of 6 times 9 + 2? 
+ Student: 99",Sonnet,"Great effort, but let's take a closer look at the order of operations to make sure we're solving this correctly.",2,2,2,2
+120,2283-6be1d709-7db0-47fb-bf7e-3679b4f1bad2,"Tutor: Hi, could you please provide a step-by-step solution for the question below? The question is: Maria is chopping up vegetables for a stew. She wants to cut up six times as many carrots as potatoes, twice as many onions as carrots, and 1/3 as many green beans as onions. If she has two potatoes, how many green beans does she need to cut? 
+ Student: Maria wants to cut up 6 x 2 = 12 carrots.
+She wants to cut up 2 x 2 = 4 onions.
+She needs to cut up 1/3 x 4 = 1.33 (rounded to two decimal places) green beans.
+However, since she can't cut up a fraction of a green bean, she needs to round up to the nearest whole number and cut up 2 green beans.
+ 2 
+ Tutor: can you tell me how you got to your answer? 
+ Student: Sure. I multiplied 6 times 2 to get 12 carrots then I multiplied 2 times 2 to get 4 onions and then I divided 1 by 3 to get 1.33 green beans. I then rounded up to the nearest whole number and got 2 green beans. 
+ Tutor: Okay so starting with two potatoes and six times as many carrots gets 12.  I follow you there 
+ Student: Yes then I multiplied 2 times 2 to get 4 onions and then I divided 1 by 3 to get 1.33 green beans. I then rounded up to the nearest whole number and got 2 green beans. 
+ Tutor: so if the number of onions should be twice as many as the carrots and we need 12 carrots how many onions do we need? 
+ Student: We need 12 x 2 = 24 onions.
+ Tutor: Yes!",Llama31405B,"Now, let's go back to the number of green beans - if we need 1/3 as many green beans as onions, and we need 24 onions, can you recalculate how many green beans Maria needs to cut?",2,2,2,2
+281,650-a64f6d3d-0455-437c-a636-bf3c53f43d6f,"Tutor: Hi, could you please provide a step-by-step solution for the question below? The question is: Sophia is thinking of taking a road trip in her car, and would like to know how far she can drive on a single tank of gas. She has traveled 100 miles since last filling her tank, and she needed to put in 4 gallons of gas to fill it up again. The owner's manual for her car says that her tank holds 12 gallons of gas. How many miles can Sophia drive on a single tank of gas? 
+ Student: Sophia used 4 out of the 12 gallons of gas in her tank, so there are 12-4 = 8 gallons of gas left in the tank.
+If Sophia can drive 100 miles on 4 gallons of gas, then she can drive 100/4 = 25 miles per gallon.
+Therefore, with 8 gallons of gas left in the tank, Sophia can drive 25 x 8 = 200 miles on a single tank of gas.
+ 200 
+ Tutor: talk me through your solution
+ Student: Hi I started by figuring out how many gallons of gas were left in Sophia's tank. I knew that she had used 4 gallons of gas to fill it up so I subtracted 4 from 12 to get 8 gallons of gas left in the tank. Then I figured out how many miles Sophia could drive on a single gallon of gas. I knew that she had driven 100 miles on 4 gallons of gas so I divided 100 by 4 to get 25 miles per gallon. Finally I multiplied 25 by 8 to get 200 miles which is how many miles Sophia can drive on a single tank of gas.",Mistral,"It seems like you've made a small mistake in your calculation; the 8 gallons is the amount she used, not what's left in the tank.",2,1,1,1
+127,299011585,"Student: is that right? 
+ Student: im not sure 
+ Tutor: What is the product of 6 and 2? 
+ Student: 3",Llama31405B,"I think there might be a small mistake there, let's take a closer look - the product of 6 and 2 is actually 12, not 3.",2,2,1,0

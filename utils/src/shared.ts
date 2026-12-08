@@ -1,8 +1,9 @@
 import {Timestamp} from 'firebase/firestore';
-import {ExperimentDownload} from './data';
+import {CohortDownload, ExperimentDownload, ParticipantDownload} from './data';
 import {LogEntry} from './log';
 import {MediatorStatus} from './mediator';
 import {ParticipantStatus} from './participant';
+import {StageConfig} from './stages/stage';
 
 /** Shared types and functions. */
 
@@ -44,6 +45,18 @@ export interface ExperimentLogsDownloadRequest {
 
 export interface ExperimentLogsDownloadResponse {
   data: LogEntry[] | null;
+}
+
+export interface ExperimentStagesDownloadResponse {
+  data: Record<string, StageConfig> | null;
+}
+
+export interface ExperimentParticipantsDownloadResponse {
+  data: Record<string, ParticipantDownload> | null;
+}
+
+export interface ExperimentCohortsDownloadResponse {
+  data: Record<string, CohortDownload> | null;
 }
 
 // Helper for Timestamp (make it work between admin & sdk).
